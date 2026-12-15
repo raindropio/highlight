@@ -3,14 +3,14 @@ import fs from 'node:fs'
 import { defineConfig } from 'vite'
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 
-//embed bundle: the whole tree renders inside the rdh-app shadow root, so every
-//component is compiled as a custom element (styles injected there, not emitted as css)
+//embed bundle: the whole tree renders inside a shadow root, injected styles
+//land in the root a component is mounted in (not emitted as css)
 export default defineConfig({
     plugins: [
         svelte({
             preprocess: vitePreprocess(),
             compilerOptions: {
-                customElement: true
+                css: 'injected'
             }
         }),
         rnCopyPlugin()
@@ -20,7 +20,7 @@ export default defineConfig({
         //electron preload: require('electron') must stay a runtime require
         rolldownOptions: { external: ['electron'] },
         lib: {
-            entry: resolve(import.meta.dirname, 'src/embed/index.ts'),
+            entry: resolve(import.meta.dirname, 'src/embed/index.svelte.ts'),
             fileName: ()=>'highlight.js',
             formats: ['cjs']
         }

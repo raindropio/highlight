@@ -1,5 +1,3 @@
-<svelte:options customElement="rdh-app" />
-
 <script lang='ts'>
     import type { CustomHighlight } from '../types'
     import { createMarker, sweep } from '../ui/marker.svelte'
@@ -57,7 +55,6 @@
         selection.clear()
     }
 
-    //element methods; scrollTo shadows the native one, nothing scrolls the element itself
     export function scrollTo(_id: string) {
         marker.scrollTo(_id)
     }
