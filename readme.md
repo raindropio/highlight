@@ -58,6 +58,8 @@ Create them during component init: they re-render and clean up with the componen
                                   highlight: the object from your list under the selection, or (no _id)
                                   a new { text, position } from the selected text (no color, yellow is the default);
                                   position is resolved on first read, it costs a full scan
+        .read()                   the same, taken from the document right now: current follows the
+                                  selection events, so it lags and misses a selection made before creation
         .clear()
 
     isSupported                   CSS Custom Highlight API available
@@ -90,6 +92,8 @@ cd dist/
     - { type: 'RDH_SCROLL', payload: { _id } }
     - { type: 'RDH_ADD_SELECTION', payload?: { color, note } }   Save the current selection, payload fields applied
     - { type: 'RDH_NOTE_SELECTION' }                               Open the editor for the current selection
+
+`RDH_CONFIG` is optional and can come at any time. The app is off until `enabled: true` or the first `RDH_ADD_SELECTION` / `RDH_NOTE_SELECTION`, which start it with defaults (`pro`, `nav`, `hide_new_toolbar` are false).
 
 Unknown fields in payloads are dropped.
 

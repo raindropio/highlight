@@ -45,7 +45,7 @@ function enable() {
     if (host.parentNode != document.body)
         document.body.appendChild(host)
 
-    app ??= mount(App, { target, props })
+    return app ??= mount(App, { target, props })
 }
 
 function disable() {
@@ -85,12 +85,13 @@ async function main() {
                     app?.scrollTo(event.payload._id)
             break
 
+            //config is optional: selection commands start the app with defaults
             case 'RDH_ADD_SELECTION':
-                app?.addSelection(pick(event.payload))
+                enable().addSelection(pick(event.payload))
             break
 
             case 'RDH_NOTE_SELECTION':
-                app?.noteSelection()
+                enable().noteSelection()
             break
         }
     })

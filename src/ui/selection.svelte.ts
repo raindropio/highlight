@@ -33,6 +33,33 @@ export function createSelection(marker: Marker) {
     //pointer is down: the selection is still being made
     let wait = false
 
+    function read(): Selection | undefined {
+        const range = rangeIn(marker.root)
+        if (!range) return
+
+        const snapshot = range.cloneRange()
+        let highlight = marker.at(range)
+
+        if (!highlight) {
+            const text = range.toString().trim() ? marker.textOf(range).trim() : ''
+            if (!text) return
+
+            let resolved: { position?: number } | undefined
+            highlight = {
+                text,
+                get position() {
+                    return (resolved ??= { position: marker.positionOf(snapshot) }).position
+                }
+            }
+        }
+
+        return {
+            range: snapshot,
+            rect: range.getBoundingClientRect(),
+            highlight
+        }
+    }
+
     function update() {
         if (wait) {
             current = undefined
@@ -40,36 +67,7 @@ export function createSelection(marker: Marker) {
         }
 
         requestAnimationFrame(()=>{
-            const range = rangeIn(marker.root)
-            if (!range) {
-                current = undefined
-                return
-            }
-
-            const snapshot = range.cloneRange()
-            let highlight = marker.at(range)
-
-            if (!highlight) {
-                const text = range.toString().trim() ? marker.textOf(range).trim() : ''
-                if (!text) {
-                    current = undefined
-                    return
-                }
-
-                let resolved: { position?: number } | undefined
-                highlight = {
-                    text,
-                    get position() {
-                        return (resolved ??= { position: marker.positionOf(snapshot) }).position
-                    }
-                }
-            }
-
-            current = {
-                range: snapshot,
-                rect: range.getBoundingClientRect(),
-                highlight
-            }
+            current = read()
         })
     }
 
@@ -99,6 +97,9 @@ export function createSelection(marker: Marker) {
 
     return {
         get current() { return current },
+
+        //current lags behind the events and misses a selection made before creation
+        read,
 
         clear() {
             const selection = document.getSelection()

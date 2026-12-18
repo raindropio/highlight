@@ -59,12 +59,15 @@
         marker.scrollTo(_id)
     }
 
+    //host commands act on the selection as it is right now
     export function addSelection(fields?: CustomHighlight) {
-        if (selection.current) save({ ...selection.current.highlight, ...fields })
+        const current = selection.read()
+        if (current) save({ ...current.highlight, ...fields })
     }
 
     export function noteSelection() {
-        if (selection.current) note({ ...selection.current.highlight })
+        const current = selection.read()
+        if (current) note({ ...current.highlight })
     }
 
     //a page we don't control: content keeps arriving after load and navigation swaps it,

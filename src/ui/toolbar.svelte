@@ -18,7 +18,10 @@
     $effect(()=>{
         const current = selection.current
 
-        if (!current || (!current.highlight._id && hideNewToolbar)) {
+        //browser find bar moves the selection too, but the page has no focus then
+        const unfocused = !userAgent.mobile && !document.hasFocus()
+
+        if (!current || unfocused || (!current.highlight._id && hideNewToolbar)) {
             dialogRef?.close()
             return
         }
